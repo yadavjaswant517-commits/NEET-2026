@@ -322,9 +322,29 @@ async def get_batches(user: dict = Depends(get_current_user)):
             return []
         batches = await db.batches.find({"id": user['batch_id']}, {"_id": 0}).to_list(100)
     elif user['role'] == UserRole.TEACHER:
-        batches = await db.batches.find({"teacher_id": user['id']}, {"_id": 0}).to_list(100)
+        batches = await db.batches.find({}, {"_id": 0}).to_list(100)
     else:
         batches = await db.batches.find({}, {"_id": 0}).to_list(100)
+    
+    result = []
+    for batch in batches:
+        teacher = await db.users.find_one({"id": batch['teacher_id']}, {"_id": 0})
+        student_count = await db.users.count_documents({"batch_id": batch['id']})
+        result.append(BatchResponse(
+            id=batch['id'],
+            name=batch['name'],
+            description=batch.get('description'),
+            teacher_id=batch['teacher_id'],
+            teacher_name=teacher['name'] if teacher else "Unknown",
+            student_count=student_count,
+            created_at=batch['created_at']
+        ))
+    
+    return result
+
+@api_router.get("/batches/public", response_model=List[BatchResponse])
+async def get_public_batches():
+    batches = await db.batches.find({}, {"_id": 0}).to_list(100)
     
     result = []
     for batch in batches:
