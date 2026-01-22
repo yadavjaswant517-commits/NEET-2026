@@ -373,13 +373,21 @@ const ResultPage = () => {
                               {option.label}
                             </div>
                             <div className="flex-1 flex items-center justify-between">
-                              <span className="text-sm font-body">{option.text}</span>
-                              {isCorrect && (
-                                <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 ml-2" />
-                              )}
-                              {isSelected && !isCorrect && (
-                                <XCircle className="w-5 h-5 text-destructive flex-shrink-0 ml-2" />
-                              )}
+                              <div className="flex-1">
+                                <span className="text-sm font-body">{option.text}</span>
+                                {isCorrect && (
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <CheckCircle2 className="w-4 h-4 text-success" />
+                                    <span className="text-xs font-semibold text-success">CORRECT ANSWER</span>
+                                  </div>
+                                )}
+                                {isSelected && !isCorrect && (
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <XCircle className="w-4 h-4 text-destructive" />
+                                    <span className="text-xs font-semibold text-destructive">YOUR ANSWER</span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -387,19 +395,20 @@ const ResultPage = () => {
                     })}
                   </div>
                   
-                  {!q.is_correct && (
-                    <div className="mt-4 p-3 bg-info/10 border border-info/20 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <div className="text-info text-sm font-semibold">
-                          💡 Answer: 
-                        </div>
-                        <div className="text-sm text-foreground">
-                          The correct answer is <span className="font-bold text-success">{q.correct_option}</span>
-                          {q.selected_option && <span> (You selected <span className="font-bold text-destructive">{q.selected_option}</span>)</span>}
-                        </div>
+                  <div className="mt-4 p-3 bg-success/10 border-l-4 border-success rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
+                      <div className="text-sm">
+                        <span className="font-semibold text-success">Correct Answer: {q.correct_option}</span>
+                        {q.selected_option && !q.is_correct && (
+                          <span className="text-muted-foreground"> • You selected: <span className="font-semibold text-destructive">{q.selected_option}</span></span>
+                        )}
+                        {!q.selected_option && (
+                          <span className="text-muted-foreground"> • You did not answer this question</span>
+                        )}
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               ))}
             </CardContent>
