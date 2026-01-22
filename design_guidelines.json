@@ -1,0 +1,149 @@
+{
+  "identity": {
+    "name": "NEET Prep Pro - The Performance Engine",
+    "archetype": "The Performance Pro",
+    "vibe": "Elite, Surgical, Focused, Academic",
+    "emotional_tone": "Precision, Growth, Trust"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Manrope",
+      "body": "Inter",
+      "exam_text": "Spectral"
+    },
+    "usage": {
+      "h1": "text-4xl md:text-5xl font-bold tracking-tight font-heading text-foreground",
+      "h2": "text-3xl font-semibold tracking-tight font-heading text-foreground",
+      "h3": "text-2xl font-semibold font-heading text-foreground",
+      "body": "text-base font-normal leading-relaxed font-body text-muted-foreground",
+      "exam_question": "text-lg md:text-xl font-medium leading-relaxed font-exam text-foreground",
+      "label": "text-xs font-bold uppercase tracking-widest text-muted-foreground"
+    },
+    "installation": "Import fonts via Google Fonts in index.css: @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Spectral:wght@400;500;600&display=swap');"
+  },
+  "colors": {
+    "palette": {
+      "background": "#FFFFFF",
+      "foreground": "#0F172A",
+      "card": "#FFFFFF",
+      "card_foreground": "#0F172A",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#0F172A",
+      "primary": "#2563EB",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#F1F5F9",
+      "secondary_foreground": "#1E293B",
+      "muted": "#F8FAFC",
+      "muted_foreground": "#64748B",
+      "accent": "#F1F5F9",
+      "accent_foreground": "#0F172A",
+      "destructive": "#EF4444",
+      "destructive_foreground": "#FFFFFF",
+      "border": "#E2E8F0",
+      "input": "#E2E8F0",
+      "ring": "#2563EB",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "info": "#3B82F6"
+    },
+    "dark_mode_palette": {
+      "background": "#020617",
+      "foreground": "#F8FAFC",
+      "card": "#0F172A",
+      "card_foreground": "#F8FAFC",
+      "popover": "#0F172A",
+      "popover_foreground": "#F8FAFC",
+      "primary": "#3B82F6",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#1E293B",
+      "secondary_foreground": "#F8FAFC",
+      "muted": "#1E293B",
+      "muted_foreground": "#94A3B8",
+      "accent": "#1E293B",
+      "accent_foreground": "#F8FAFC",
+      "destructive": "#EF4444",
+      "destructive_foreground": "#FFFFFF",
+      "border": "#1E293B",
+      "input": "#1E293B",
+      "ring": "#3B82F6"
+    },
+    "usage_rules": {
+      "gradients": "NO gradients for backgrounds. Use solid colors. Subtle gradients allowed only on primary buttons (e.g., bg-gradient-to-r from-blue-600 to-blue-500).",
+      "borders": "Use 1px borders for separation instead of shadows. Class: border border-border.",
+      "shadows": "Minimalist shadows only. shadow-sm for cards, shadow-md for dropdowns/modals."
+    }
+  },
+  "layout": {
+    "spacing": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "section_gap": "gap-8 md:gap-12",
+      "component_gap": "gap-4 md:gap-6"
+    },
+    "grids": {
+      "dashboard_overview": "grid grid-cols-1 md:grid-cols-12 gap-6",
+      "dashboard_widgets": {
+        "stats": "col-span-12 md:col-span-3",
+        "main_chart": "col-span-12 md:col-span-8 lg:col-span-9",
+        "side_list": "col-span-12 md:col-span-4 lg:col-span-3"
+      },
+      "exam_interface": "grid grid-cols-1 lg:grid-cols-12 h-screen overflow-hidden"
+    },
+    "border_radius": {
+      "default": "rounded-lg",
+      "button": "rounded-md",
+      "card": "rounded-xl",
+      "input": "rounded-md"
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "font-medium tracking-wide transition-all active:scale-95",
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      "ghost": "hover:bg-accent hover:text-accent-foreground",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+    },
+    "cards": {
+      "style": "bg-card text-card-foreground border border-border shadow-sm rounded-xl p-6"
+    },
+    "inputs": {
+      "style": "h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    },
+    "exam_palette": {
+      "grid": "grid grid-cols-4 gap-2",
+      "item": "h-10 w-10 flex items-center justify-center rounded-full text-sm font-medium border transition-all hover:scale-105 cursor-pointer",
+      "states": {
+        "answered": "bg-success text-white border-success",
+        "not_answered": "bg-destructive text-white border-destructive",
+        "marked": "bg-warning text-white border-warning",
+        "not_visited": "bg-secondary text-secondary-foreground border-border"
+      }
+    }
+  },
+  "visual_assets": {
+    "images": {
+      "login_hero": "https://images.pexels.com/photos/16504587/pexels-photo-16504587.jpeg",
+      "dashboard_empty": "https://images.pexels.com/photos/35444254/pexels-photo-35444254.jpeg",
+      "medical_bg": "https://images.pexels.com/photos/7598696/pexels-photo-7598696.jpeg"
+    },
+    "icons": "Use lucide-react. Stroke width: 1.5px for a clean, technical look."
+  },
+  "motion": {
+    "transitions": "transition-all duration-200 ease-in-out",
+    "hover_effects": "hover:translate-y-[-2px] hover:shadow-md",
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500"
+  },
+  "universal_guidelines": [
+    "Use 'Manrope' for all headings to give a distinct technical feel.",
+    "Use 'Spectral' font specifically for the Question Text in the exam interface to simulate real paper reading experience.",
+    "Avoid generic 'Teal'. Use the specific 'Electric Blue' (#2563EB) and 'Emerald Green' (#10B981) defined in colors.",
+    "Dashboard Layout: Use a sidebar navigation. The main content area should use a 'Bento' grid layout for widgets.",
+    "Exam Interface: MUST be distraction-free. No sidebar navigation during the exam. Full screen focus.",
+    "Result Analysis: Use charts (Recharts) heavily. Radar charts for subject comparison, Bar charts for score distribution.",
+    "Forms: Use Shadcn Form components. Validate all inputs with Zod.",
+    "Accessibility: Ensure all text meets WCAG AA contrast ratios. Use focus-visible rings for keyboard navigation.",
+    "Dark Mode: Implement a toggle. Default to Light Mode for the Exam Interface (to match real exam conditions), but allow Dark Mode for study/dashboard.",
+    "Data-TestId: All interactive elements MUST have a data-testid attribute (e.g., data-testid='submit-exam-btn')."
+  ],
+  "instructions_to_main_agent": "1. Install fonts in index.css. 2. Configure tailwind.config.js with the provided colors and font families. 3. Create a 'Layout' component that handles the Sidebar/Header structure. 4. Build the 'ExamInterface' as a separate layout without the sidebar. 5. Use the provided image URLs for the login page and empty states."
+}
