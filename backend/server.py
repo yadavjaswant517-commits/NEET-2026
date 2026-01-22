@@ -212,7 +212,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="User not found")
     return user
 
-async def require_role(required_roles: List[str]):
+def require_role(required_roles: List[str]):
     async def role_checker(user: dict = Depends(get_current_user)):
         if user['role'] not in required_roles:
             raise HTTPException(status_code=403, detail="Insufficient permissions")
