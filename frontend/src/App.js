@@ -166,6 +166,15 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route
+              path="/teacher/tests"
+              element={
+                <ProtectedRoute allowedRoles={['teacher', 'admin']}>
+                  <TeacherTestListPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
           <Toaster position="top-right" />
         </div>
