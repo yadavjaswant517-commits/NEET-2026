@@ -135,6 +135,59 @@ const AdminDashboard = () => {
             <CardDescription>Manage your NEET prep platform</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="justify-start h-auto py-4" data-testid="create-batch-btn">
+                  <div className="flex items-start gap-3">
+                    <Plus className="w-5 h-5 mt-1" />
+                    <div className="text-left">
+                      <div className="font-semibold">Create Batch</div>
+                      <div className="text-xs text-muted-foreground">Add a new student batch</div>
+                    </div>
+                  </div>
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create New Batch</DialogTitle>
+                  <DialogDescription>
+                    Add a new batch to organize students
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleCreateBatch}>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="batch-name">Batch Name *</Label>
+                      <Input
+                        id="batch-name"
+                        placeholder="e.g., Batch 2025-A"
+                        value={batchForm.name}
+                        onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                        required
+                        data-testid="batch-name-input"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="batch-description">Description</Label>
+                      <Textarea
+                        id="batch-description"
+                        placeholder="Brief description of the batch"
+                        value={batchForm.description}
+                        onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                        rows={3}
+                        data-testid="batch-description-input"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" disabled={creating} data-testid="batch-submit-btn">
+                      {creating ? 'Creating...' : 'Create Batch'}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+
             <Button variant="outline" className="justify-start h-auto py-4" data-testid="manage-teachers-btn">
               <div className="flex items-start gap-3">
                 <Users className="w-5 h-5 mt-1" />
