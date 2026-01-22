@@ -198,12 +198,17 @@ const AdminDashboard = () => {
               </div>
             </Button>
 
-            <Button variant="outline" className="justify-start h-auto py-4" data-testid="manage-students-btn">
+            <Button
+              variant="outline"
+              className="justify-start h-auto py-4"
+              onClick={() => navigate('/admin/students')}
+              data-testid="manage-students-btn"
+            >
               <div className="flex items-start gap-3">
                 <GraduationCap className="w-5 h-5 mt-1" />
                 <div className="text-left">
                   <div className="font-semibold">Manage Students</div>
-                  <div className="text-xs text-muted-foreground">View and manage student accounts</div>
+                  <div className="text-xs text-muted-foreground">View student details, mobile & class info</div>
                 </div>
               </div>
             </Button>
