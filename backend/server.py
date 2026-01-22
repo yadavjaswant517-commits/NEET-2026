@@ -60,6 +60,8 @@ class UserRegister(BaseModel):
     password: str
     role: str
     batch_id: Optional[str] = None
+    mobile: Optional[str] = None
+    student_class: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -71,6 +73,8 @@ class UserResponse(BaseModel):
     email: str
     role: str
     batch_id: Optional[str] = None
+    mobile: Optional[str] = None
+    student_class: Optional[str] = None
     created_at: str
 
 class TokenResponse(BaseModel):
