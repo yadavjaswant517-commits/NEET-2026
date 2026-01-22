@@ -23,7 +23,9 @@ const LoginPage = () => {
     email: '',
     password: '',
     role: 'student',
-    batch_id: ''
+    batch_id: '',
+    mobile: '',
+    student_class: ''
   });
 
   useEffect(() => {
