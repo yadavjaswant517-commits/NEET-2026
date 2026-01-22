@@ -280,6 +280,8 @@ async def login(credentials: UserLogin):
         email=user['email'],
         role=user['role'],
         batch_id=user.get('batch_id'),
+        mobile=user.get('mobile'),
+        student_class=user.get('student_class'),
         created_at=user['created_at']
     )
     
