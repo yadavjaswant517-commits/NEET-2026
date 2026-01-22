@@ -231,7 +231,7 @@ const TeacherDashboard = () => {
                 {tests.slice(0, 5).map(test => (
                   <div key={test.id} className="p-4 bg-muted rounded-lg border border-border">
                     <div className="flex items-center justify-between">
-                      <div>
+                      <div className="flex-1">
                         <h4 className="font-semibold font-heading">{test.title}</h4>
                         <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
                           <span>{test.total_questions} questions</span>
@@ -239,7 +239,15 @@ const TeacherDashboard = () => {
                           <span>{test.subjects.join(', ')}</span>
                         </div>
                       </div>
-                      <FileText className="w-5 h-5 text-muted-foreground" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate(`/answer-key/${test.id}`)}
+                        data-testid={`view-answer-key-btn-${test.id}`}
+                      >
+                        <FileText className="w-4 h-4 mr-2" />
+                        Answer Key
+                      </Button>
                     </div>
                   </div>
                 ))}
