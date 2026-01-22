@@ -46,6 +46,23 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleCreateBatch = async (e) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      await axios.post(`${API}/batches`, batchForm);
+      toast.success('Batch created successfully!');
+      setShowBatchDialog(false);
+      setBatchForm({ name: '', description: '' });
+      fetchData();
+    } catch (error) {
+      console.error('Error creating batch:', error);
+      toast.error(error.response?.data?.detail || 'Failed to create batch');
+    } finally {
+      setCreating(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
