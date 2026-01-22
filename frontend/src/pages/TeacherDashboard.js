@@ -187,6 +187,15 @@ const TeacherDashboard = () => {
               <Button
                 variant="outline"
                 className="w-full justify-start"
+                onClick={() => navigate('/teacher/tests')}
+                data-testid="view-all-tests-btn"
+              >
+                <FileText className="w-4 h-4 mr-2" />
+                View All Tests & Answer Keys
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start"
                 onClick={() => navigate('/teacher/questions')}
                 data-testid="manage-questions-btn"
               >
