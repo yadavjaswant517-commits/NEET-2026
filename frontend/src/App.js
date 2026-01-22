@@ -14,6 +14,7 @@ import ResultPage from './pages/ResultPage';
 import CreateTestPage from './pages/CreateTestPage';
 import QuestionBankPage from './pages/QuestionBankPage';
 import StudentManagementPage from './pages/StudentManagementPage';
+import AnswerKeyPage from './pages/AnswerKeyPage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
