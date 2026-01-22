@@ -225,6 +225,40 @@ const LoginPage = () => {
                       )}
                     </div>
                   )}
+                  {registerForm.role === 'student' && (
+                    <>
+                      <div className="space-y-2">
+                        <Label htmlFor="register-mobile">Mobile Number *</Label>
+                        <Input
+                          id="register-mobile"
+                          type="tel"
+                          placeholder="Enter 10-digit mobile number"
+                          value={registerForm.mobile}
+                          onChange={(e) => setRegisterForm({ ...registerForm, mobile: e.target.value })}
+                          required
+                          pattern="[0-9]{10}"
+                          maxLength="10"
+                          data-testid="register-mobile-input"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="register-class">Class *</Label>
+                        <Select
+                          value={registerForm.student_class}
+                          onValueChange={(value) => setRegisterForm({ ...registerForm, student_class: value })}
+                        >
+                          <SelectTrigger data-testid="register-class-select">
+                            <SelectValue placeholder="Select your class" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="11th">11th</SelectItem>
+                            <SelectItem value="12th">12th</SelectItem>
+                            <SelectItem value="Dropper">Dropper</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </>
+                  )}
                   <Button
                     type="submit"
                     className="w-full"
