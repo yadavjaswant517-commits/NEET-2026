@@ -156,6 +156,15 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route
+              path="/answer-key/:testId"
+              element={
+                <ProtectedRoute allowedRoles={['teacher', 'admin']}>
+                  <AnswerKeyPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
           <Toaster position="top-right" />
         </div>
