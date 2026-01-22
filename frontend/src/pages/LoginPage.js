@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [batches, setBatches] = useState([]);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [registerForm, setRegisterForm] = useState({
@@ -24,6 +25,19 @@ const LoginPage = () => {
     role: 'student',
     batch_id: ''
   });
+
+  useEffect(() => {
+    fetchBatches();
+  }, []);
+
+  const fetchBatches = async () => {
+    try {
+      const response = await axios.get(`${API}/batches/public`);
+      setBatches(response.data);
+    } catch (error) {
+      console.error('Error fetching batches:', error);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
