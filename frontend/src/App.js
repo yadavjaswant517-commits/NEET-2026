@@ -1,54 +1,171 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect, createContext, useContext } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import '@/App.css';
+import { Toaster } from '@/components/ui/sonner';
+
+import LoginPage from './pages/LoginPage';
+import StudentDashboard from './pages/StudentDashboard';
+import TeacherDashboard from './pages/TeacherDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import TestListPage from './pages/TestListPage';
+import ExamInterface from './pages/ExamInterface';
+import ResultPage from './pages/ResultPage';
+import CreateTestPage from './pages/CreateTestPage';
+import QuestionBankPage from './pages/QuestionBankPage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+const AuthContext = createContext(null);
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
+  return context;
+};
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    helloWorldApi();
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+    if (token && userData) {
+      setUser(JSON.parse(userData));
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    }
+    setLoading(false);
   }, []);
 
+  const login = (token, userData) => {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    delete axios.defaults.headers.common['Authorization'];
+    setUser(null);
+  };
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {children}
+    </AuthContext.Provider>
   );
+};
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
 };
 
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <div className="App">
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <DashboardRouter />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/tests"
+              element={
+                <ProtectedRoute allowedRoles={['student']}>
+                  <TestListPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/exam/:testId"
+              element={
+                <ProtectedRoute allowedRoles={['student']}>
+                  <ExamInterface />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/result/:resultId"
+              element={
+                <ProtectedRoute>
+                  <ResultPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/teacher/create-test"
+              element={
+                <ProtectedRoute allowedRoles={['teacher', 'admin']}>
+                  <CreateTestPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/teacher/questions"
+              element={
+                <ProtectedRoute allowedRoles={['teacher', 'admin']}>
+                  <QuestionBankPage />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+          <Toaster position="top-right" />
+        </div>
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
+const DashboardRouter = () => {
+  const { user } = useAuth();
+
+  if (user.role === 'student') {
+    return <StudentDashboard />;
+  } else if (user.role === 'teacher') {
+    return <TeacherDashboard />;
+  } else if (user.role === 'admin') {
+    return <AdminDashboard />;
+  }
+
+  return <Navigate to="/login" replace />;
+};
+
 export default App;
+export { API };
