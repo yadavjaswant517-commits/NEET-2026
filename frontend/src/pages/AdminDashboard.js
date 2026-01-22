@@ -4,13 +4,21 @@ import axios from 'axios';
 import { useAuth, API } from '../App';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, BookOpen, GraduationCap, LogOut, UserPlus } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Users, BookOpen, GraduationCap, LogOut, UserPlus, Plus } from 'lucide-react';
+import { toast } from 'sonner';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [stats, setStats] = useState({ students: 0, teachers: 0, tests: 0, batches: 0 });
   const [loading, setLoading] = useState(true);
+  const [showBatchDialog, setShowBatchDialog] = useState(false);
+  const [batchForm, setBatchForm] = useState({ name: '', description: '' });
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     fetchData();
