@@ -22,15 +22,17 @@ const ResultPage = () => {
 
   const fetchResult = async () => {
     try {
-      const [resultRes, detailedRes] = await Promise.all([
-        axios.get(`${API}/results/${resultId}`),
-        axios.get(`${API}/results/test/${resultId}/detailed`).catch(() => null)
-      ]);
-      
+      const resultRes = await axios.get(`${API}/results/${resultId}`);
       setResult(resultRes.data);
       
-      if (detailedRes) {
-        setDetailedResult(detailedRes.data);
+      // Fetch detailed result using test_id from the result
+      if (resultRes.data.test_id) {
+        try {
+          const detailedRes = await axios.get(`${API}/results/test/${resultRes.data.test_id}/detailed`);
+          setDetailedResult(detailedRes.data);
+        } catch (error) {
+          console.error('Error fetching detailed result:', error);
+        }
       }
     } catch (error) {
       console.error('Error fetching result:', error);
