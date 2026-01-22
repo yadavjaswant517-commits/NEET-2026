@@ -200,6 +200,29 @@ const LoginPage = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                  {registerForm.role === 'student' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="register-batch">Select Batch *</Label>
+                      <Select
+                        value={registerForm.batch_id}
+                        onValueChange={(value) => setRegisterForm({ ...registerForm, batch_id: value })}
+                      >
+                        <SelectTrigger data-testid="register-batch-select">
+                          <SelectValue placeholder="Choose your batch" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {batches.map(batch => (
+                            <SelectItem key={batch.id} value={batch.id}>
+                              {batch.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {batches.length === 0 && (
+                        <p className="text-xs text-muted-foreground">No batches available. Please contact your teacher.</p>
+                      )}
+                    </div>
+                  )}
                   <Button
                     type="submit"
                     className="w-full"
