@@ -306,13 +306,14 @@ const ResultPage = () => {
           <Card className="border-border shadow-sm" data-testid="question-analysis-card">
             <CardHeader>
               <CardTitle className="font-heading">Question-by-Question Analysis</CardTitle>
+              <CardDescription>Review your answers and learn from mistakes</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {detailedResult.question_analysis.map((q, idx) => (
-                <div key={q.question_id} className="p-4 bg-muted rounded-lg border border-border">
-                  <div className="flex items-start justify-between mb-2">
+                <div key={q.question_id} className="p-6 bg-muted rounded-xl border border-border">
+                  <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 flex items-center justify-center rounded-full font-semibold ${
+                      <div className={`w-10 h-10 flex items-center justify-center rounded-full font-semibold text-lg ${
                         q.is_correct ? 'bg-success text-white' : q.selected_option ? 'bg-destructive text-white' : 'bg-warning text-white'
                       }`}>
                         {idx + 1}
@@ -321,6 +322,9 @@ const ResultPage = () => {
                         <div className="flex items-center gap-2">
                           <Badge>{q.subject}</Badge>
                           <Badge variant="outline">{q.difficulty}</Badge>
+                          <Badge variant={q.is_correct ? 'default' : q.selected_option ? 'destructive' : 'secondary'}>
+                            {q.is_correct ? '✓ Correct' : q.selected_option ? '✗ Wrong' : 'Not Answered'}
+                          </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">{q.chapter}</p>
                       </div>
@@ -335,13 +339,65 @@ const ResultPage = () => {
                       )}
                     </div>
                   </div>
-                  <div className="text-sm font-body ml-11">
-                    {q.question_text.substring(0, 100)}...
+                  
+                  <div className="text-base font-exam leading-relaxed mb-4 text-foreground">
+                    {q.question_text}
                   </div>
-                  <div className="flex items-center gap-4 ml-11 mt-2 text-xs">
-                    <span>Your Answer: <span className={q.is_correct ? 'text-success font-semibold' : 'text-destructive font-semibold'}>{q.selected_option || 'Not Answered'}</span></span>
-                    {!q.is_correct && <span>Correct Answer: <span className="text-success font-semibold">{q.correct_option}</span></span>}
+                  
+                  <div className="space-y-2">
+                    {q.options && q.options.map(option => {
+                      const isSelected = option.label === q.selected_option;
+                      const isCorrect = option.label === q.correct_option;
+                      
+                      return (
+                        <div
+                          key={option.label}
+                          className={`p-3 rounded-lg border-2 transition-all ${
+                            isCorrect 
+                              ? 'border-success bg-success/10' 
+                              : isSelected 
+                                ? 'border-destructive bg-destructive/10' 
+                                : 'border-border bg-card'
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`flex-shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center font-semibold text-sm ${
+                              isCorrect 
+                                ? 'border-success bg-success text-white' 
+                                : isSelected 
+                                  ? 'border-destructive bg-destructive text-white' 
+                                  : 'border-muted-foreground'
+                            }`}>
+                              {option.label}
+                            </div>
+                            <div className="flex-1 flex items-center justify-between">
+                              <span className="text-sm font-body">{option.text}</span>
+                              {isCorrect && (
+                                <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 ml-2" />
+                              )}
+                              {isSelected && !isCorrect && (
+                                <XCircle className="w-5 h-5 text-destructive flex-shrink-0 ml-2" />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
+                  
+                  {!q.is_correct && (
+                    <div className="mt-4 p-3 bg-info/10 border border-info/20 rounded-lg">
+                      <div className="flex items-start gap-2">
+                        <div className="text-info text-sm font-semibold">
+                          💡 Answer: 
+                        </div>
+                        <div className="text-sm text-foreground">
+                          The correct answer is <span className="font-bold text-success">{q.correct_option}</span>
+                          {q.selected_option && <span> (You selected <span className="font-bold text-destructive">{q.selected_option}</span>)</span>}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </CardContent>
