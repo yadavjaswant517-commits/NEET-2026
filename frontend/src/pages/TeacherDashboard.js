@@ -124,6 +124,58 @@ const TeacherDashboard = () => {
               <CardTitle className="font-heading">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    data-testid="create-batch-btn"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create New Batch
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Create New Batch</DialogTitle>
+                    <DialogDescription>
+                      Add a new batch to organize your students
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleCreateBatch}>
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="batch-name">Batch Name *</Label>
+                        <Input
+                          id="batch-name"
+                          placeholder="e.g., Batch 2025-A"
+                          value={batchForm.name}
+                          onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                          required
+                          data-testid="batch-name-input"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="batch-description">Description</Label>
+                        <Textarea
+                          id="batch-description"
+                          placeholder="Brief description of the batch"
+                          value={batchForm.description}
+                          onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                          rows={3}
+                          data-testid="batch-description-input"
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button type="submit" disabled={creating} data-testid="batch-submit-btn">
+                        {creating ? 'Creating...' : 'Create Batch'}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+
               <Button
                 className="w-full justify-start"
                 onClick={() => navigate('/teacher/create-test')}
