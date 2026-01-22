@@ -245,6 +245,8 @@ async def register(user_data: UserRegister):
         "password_hash": hash_password(user_data.password),
         "role": user_data.role,
         "batch_id": user_data.batch_id,
+        "mobile": user_data.mobile if user_data.role == UserRole.STUDENT else None,
+        "student_class": user_data.student_class if user_data.role == UserRole.STUDENT else None,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
@@ -257,6 +259,8 @@ async def register(user_data: UserRegister):
         email=user_data.email,
         role=user_data.role,
         batch_id=user_data.batch_id,
+        mobile=user_data.mobile,
+        student_class=user_data.student_class,
         created_at=user_doc["created_at"]
     )
     
