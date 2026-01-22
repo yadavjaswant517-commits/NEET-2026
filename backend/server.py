@@ -729,6 +729,7 @@ async def get_detailed_result(test_id: str, user: dict = Depends(get_current_use
         question_analysis.append({
             "question_id": question['id'],
             "question_text": question['question_text'],
+            "options": question['options'],
             "subject": question['subject'],
             "chapter": question['chapter'],
             "difficulty": question['difficulty'],
