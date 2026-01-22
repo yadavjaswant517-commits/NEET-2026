@@ -227,8 +227,11 @@ async def register(user_data: UserRegister):
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    if user_data.role not in [UserRole.ADMIN, UserRole.TEACHER, UserRole.STUDENT]:
+    if user_data.role not in [UserRole.TEACHER, UserRole.STUDENT]:
         raise HTTPException(status_code=400, detail="Invalid role")
+    
+    if user_data.role == UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin registration not allowed")
     
     user_id = str(uuid.uuid4())
     user_doc = {
