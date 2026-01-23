@@ -446,39 +446,64 @@ async def upload_questions_csv(file: UploadFile = File(...), user: dict = Depend
     return {"message": f"Successfully added {questions_added} questions", "count": questions_added}
 
 @api_router.post("/questions/upload-pdf")
-async def upload_questions_pdf(file: UploadFile = File(...), user: dict = Depends(require_role([UserRole.ADMIN, UserRole.TEACHER]))):
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+async def upload_questions_pdf(
+    questions_file: UploadFile = File(...), 
+    answer_key_file: UploadFile = File(...),
+    user: dict = Depends(require_role([UserRole.ADMIN, UserRole.TEACHER]))
+):
+    if not questions_file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Questions file must be a PDF")
+    
+    if not answer_key_file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Answer key file must be a PDF")
     
     try:
         import pdfplumber
         import openai
         
-        # Read PDF content
-        contents = await file.read()
-        pdf_text = ""
+        # Read questions PDF
+        questions_contents = await questions_file.read()
+        questions_text = ""
         
-        # Extract text from PDF
-        with pdfplumber.open(io.BytesIO(contents)) as pdf:
+        with pdfplumber.open(io.BytesIO(questions_contents)) as pdf:
             for page in pdf.pages:
-                pdf_text += page.extract_text() + "\n"
+                questions_text += page.extract_text() + "\n"
         
-        if not pdf_text.strip():
-            raise HTTPException(status_code=400, detail="No text found in PDF. Please ensure the PDF contains readable text.")
+        if not questions_text.strip():
+            raise HTTPException(status_code=400, detail="No text found in questions PDF")
         
-        # Use OpenAI to parse questions
+        # Read answer key PDF
+        answer_key_contents = await answer_key_file.read()
+        answer_key_text = ""
+        
+        with pdfplumber.open(io.BytesIO(answer_key_contents)) as pdf:
+            for page in pdf.pages:
+                answer_key_text += page.extract_text() + "\n"
+        
+        if not answer_key_text.strip():
+            raise HTTPException(status_code=400, detail="No text found in answer key PDF")
+        
+        # Use OpenAI to parse questions and answers
         openai.api_key = os.environ.get('EMERGENT_LLM_KEY', 'sk-emergent-c1aBb82Cc36F1355dA')
         openai.base_url = "https://api.emergentagi.com/v1"
         
-        prompt = f"""Extract NEET exam questions from the following text. For each question, identify:
+        prompt = f"""Extract NEET exam questions from the questions PDF and match them with answers from the answer key PDF.
+
+QUESTIONS PDF:
+{questions_text[:3000]}
+
+ANSWER KEY PDF:
+{answer_key_text[:2000]}
+
+For each question, extract:
 1. Question text
 2. Four options (A, B, C, D)
-3. Correct answer
+3. Correct answer (match from answer key)
 4. Subject (Physics, Chemistry, Botany, or Zoology)
 5. Chapter name
 6. Difficulty (Easy, Medium, or Hard)
 
-Return the questions in JSON format as an array:
+Return ONLY a JSON array (no additional text):
 [
   {{
     "question_text": "...",
@@ -491,17 +516,12 @@ Return the questions in JSON format as an array:
     "chapter": "...",
     "difficulty": "Medium"
   }}
-]
-
-Text to parse:
-{pdf_text[:4000]}
-
-Return ONLY the JSON array, no additional text."""
+]"""
 
         response = openai.chat.completions.create(
             model="gpt-4o",
             messages=[
-                {"role": "system", "content": "You are a NEET question paper parser. Extract questions in exact JSON format."},
+                {"role": "system", "content": "You are a NEET question paper parser. Extract questions and match with answer keys. Return only valid JSON."},
                 {"role": "user", "content": prompt}
             ],
             temperature=0.1
@@ -550,11 +570,11 @@ Return ONLY the JSON array, no additional text."""
                 logging.error(f"Error processing question: {e}")
                 continue
         
-        return {"message": f"Successfully extracted and added {questions_added} questions from PDF", "count": questions_added}
+        return {"message": f"Successfully extracted and added {questions_added} questions from PDFs", "count": questions_added}
         
     except Exception as e:
-        logging.error(f"Error processing PDF: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to process PDF: {str(e)}")
+        logging.error(f"Error processing PDFs: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process PDFs: {str(e)}")
 
 @api_router.get("/questions", response_model=List[QuestionResponse])
 async def get_questions(subject: Optional[str] = None, chapter: Optional[str] = None, difficulty: Optional[str] = None, user: dict = Depends(require_role([UserRole.ADMIN, UserRole.TEACHER]))):
