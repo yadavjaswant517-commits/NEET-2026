@@ -203,6 +203,21 @@ const LoginPage = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                  {registerForm.role === 'teacher' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="register-teacher-code">Teacher Verification Code *</Label>
+                      <Input
+                        id="register-teacher-code"
+                        type="password"
+                        placeholder="Enter teacher verification code"
+                        value={registerForm.teacher_code}
+                        onChange={(e) => setRegisterForm({ ...registerForm, teacher_code: e.target.value })}
+                        required
+                        data-testid="register-teacher-code-input"
+                      />
+                      <p className="text-xs text-muted-foreground">Contact admin for teacher verification code</p>
+                    </div>
+                  )}
                   {registerForm.role === 'student' && (
                     <div className="space-y-2">
                       <Label htmlFor="register-batch">Select Batch *</Label>
