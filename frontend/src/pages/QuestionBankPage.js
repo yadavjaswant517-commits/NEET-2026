@@ -424,9 +424,9 @@ const QuestionBankPage = () => {
                     How it works:
                   </h4>
                   <ul className="text-xs space-y-1 text-muted-foreground ml-6 list-disc">
-                    <li>Upload a PDF containing NEET-style multiple choice questions</li>
-                    <li>AI will automatically extract questions, options, and answers</li>
-                    <li>Questions will be parsed and added to your question bank</li>
+                    <li>Upload TWO separate PDFs: Questions PDF and Answer Key PDF</li>
+                    <li>AI will match questions with their correct answers</li>
+                    <li>Questions are automatically extracted and added to your question bank</li>
                     <li>Works best with clearly formatted question papers</li>
                   </ul>
                 </div>
@@ -434,35 +434,68 @@ const QuestionBankPage = () => {
                 <div className="bg-warning/5 border border-warning/20 rounded-lg p-4">
                   <h4 className="font-semibold text-sm mb-2">📋 Requirements:</h4>
                   <ul className="text-xs space-y-1 text-muted-foreground ml-6 list-disc">
-                    <li>PDF must contain readable text (not scanned images)</li>
-                    <li>Questions should be in MCQ format with 4 options (A, B, C, D)</li>
-                    <li>Correct answers should be indicated in the PDF</li>
+                    <li>Both PDFs must contain readable text (not scanned images)</li>
+                    <li>Questions PDF: Contains questions with 4 options (A, B, C, D)</li>
+                    <li>Answer Key PDF: Contains correct answers (Q1: A, Q2: C, etc.)</li>
                     <li>Better results with properly formatted papers</li>
                   </ul>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="pdf-upload">Upload PDF File</Label>
-                  <div className="flex items-center gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="pdf-questions">Questions PDF *</Label>
                     <Input
-                      id="pdf-upload"
+                      id="pdf-questions"
                       type="file"
                       accept=".pdf"
-                      ref={pdfInputRef}
-                      onChange={handlePdfUpload}
+                      ref={pdfQuestionsRef}
+                      onChange={(e) => setQuestionsPdfFile(e.target.files[0])}
                       disabled={pdfUploadProgress}
-                      data-testid="pdf-upload-input"
+                      data-testid="pdf-questions-input"
                     />
-                    {pdfUploadProgress && (
-                      <div className="text-sm text-primary flex items-center gap-2">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                        Processing PDF...
-                      </div>
+                    {questionsPdfFile && (
+                      <p className="text-xs text-success">✓ {questionsPdfFile.name}</p>
                     )}
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="pdf-answer-key">Answer Key PDF *</Label>
+                    <Input
+                      id="pdf-answer-key"
+                      type="file"
+                      accept=".pdf"
+                      ref={pdfAnswerKeyRef}
+                      onChange={(e) => setAnswerKeyPdfFile(e.target.files[0])}
+                      disabled={pdfUploadProgress}
+                      data-testid="pdf-answer-key-input"
+                    />
+                    {answerKeyPdfFile && (
+                      <p className="text-xs text-success">✓ {answerKeyPdfFile.name}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">
-                    ⚡ Powered by AI - Processing may take 10-30 seconds depending on PDF size
+                    ⚡ Powered by AI - Processing may take 10-30 seconds
                   </p>
+                  <Button
+                    onClick={handlePdfUpload}
+                    disabled={pdfUploadProgress || !questionsPdfFile || !answerKeyPdfFile}
+                    data-testid="upload-pdf-btn"
+                  >
+                    {pdfUploadProgress ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 mr-2" />
+                        Upload & Extract
+                      </>
+                    )}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
