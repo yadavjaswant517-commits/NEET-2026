@@ -439,6 +439,117 @@ async def upload_questions_csv(file: UploadFile = File(...), user: dict = Depend
     
     return {"message": f"Successfully added {questions_added} questions", "count": questions_added}
 
+@api_router.post("/questions/upload-pdf")
+async def upload_questions_pdf(file: UploadFile = File(...), user: dict = Depends(require_role([UserRole.ADMIN, UserRole.TEACHER]))):
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+    
+    try:
+        import pdfplumber
+        import openai
+        
+        # Read PDF content
+        contents = await file.read()
+        pdf_text = ""
+        
+        # Extract text from PDF
+        with pdfplumber.open(io.BytesIO(contents)) as pdf:
+            for page in pdf.pages:
+                pdf_text += page.extract_text() + "\n"
+        
+        if not pdf_text.strip():
+            raise HTTPException(status_code=400, detail="No text found in PDF. Please ensure the PDF contains readable text.")
+        
+        # Use OpenAI to parse questions
+        openai.api_key = os.environ.get('EMERGENT_LLM_KEY', 'sk-emergent-c1aBb82Cc36F1355dA')
+        openai.base_url = "https://api.emergentagi.com/v1"
+        
+        prompt = f"""Extract NEET exam questions from the following text. For each question, identify:
+1. Question text
+2. Four options (A, B, C, D)
+3. Correct answer
+4. Subject (Physics, Chemistry, Botany, or Zoology)
+5. Chapter name
+6. Difficulty (Easy, Medium, or Hard)
+
+Return the questions in JSON format as an array:
+[
+  {{
+    "question_text": "...",
+    "option_a": "...",
+    "option_b": "...",
+    "option_c": "...",
+    "option_d": "...",
+    "correct_option": "A",
+    "subject": "Physics",
+    "chapter": "...",
+    "difficulty": "Medium"
+  }}
+]
+
+Text to parse:
+{pdf_text[:4000]}
+
+Return ONLY the JSON array, no additional text."""
+
+        response = openai.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {"role": "system", "content": "You are a NEET question paper parser. Extract questions in exact JSON format."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.1
+        )
+        
+        result_text = response.choices[0].message.content.strip()
+        
+        # Extract JSON from response
+        import json
+        import re
+        json_match = re.search(r'\[.*\]', result_text, re.DOTALL)
+        if json_match:
+            questions_data = json.loads(json_match.group())
+        else:
+            questions_data = json.loads(result_text)
+        
+        # Add questions to database
+        questions_added = 0
+        for q_data in questions_data:
+            try:
+                options = [
+                    QuestionOption(text=q_data['option_a'], label='A'),
+                    QuestionOption(text=q_data['option_b'], label='B'),
+                    QuestionOption(text=q_data['option_c'], label='C'),
+                    QuestionOption(text=q_data['option_d'], label='D')
+                ]
+                
+                question_id = str(uuid.uuid4())
+                question_doc = {
+                    "id": question_id,
+                    "question_text": q_data['question_text'],
+                    "options": [opt.model_dump() for opt in options],
+                    "correct_option": q_data['correct_option'].upper(),
+                    "subject": q_data['subject'],
+                    "chapter": q_data['chapter'],
+                    "difficulty": q_data.get('difficulty', 'Medium'),
+                    "marks": 4,
+                    "negative_marks": 1,
+                    "created_by": user['id'],
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+                
+                await db.questions.insert_one(question_doc)
+                questions_added += 1
+            except Exception as e:
+                logging.error(f"Error processing question: {e}")
+                continue
+        
+        return {"message": f"Successfully extracted and added {questions_added} questions from PDF", "count": questions_added}
+        
+    except Exception as e:
+        logging.error(f"Error processing PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process PDF: {str(e)}")
+
 @api_router.get("/questions", response_model=List[QuestionResponse])
 async def get_questions(subject: Optional[str] = None, chapter: Optional[str] = None, difficulty: Optional[str] = None, user: dict = Depends(require_role([UserRole.ADMIN, UserRole.TEACHER]))):
     query = {}
