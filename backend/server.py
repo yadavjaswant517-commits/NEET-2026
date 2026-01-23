@@ -62,6 +62,7 @@ class UserRegister(BaseModel):
     batch_id: Optional[str] = None
     mobile: Optional[str] = None
     student_class: Optional[str] = None
+    teacher_code: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
