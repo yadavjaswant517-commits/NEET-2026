@@ -409,6 +409,63 @@ const QuestionBankPage = () => {
             </Card>
           </TabsContent>
 
+          <TabsContent value="pdf">
+            <Card className="border-border shadow-sm">
+              <CardHeader>
+                <CardTitle className="font-heading">Upload Questions from PDF</CardTitle>
+                <CardDescription>AI-powered extraction from PDF question papers</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="bg-primary/5 p-4 rounded-lg border border-primary/20">
+                  <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    How it works:
+                  </h4>
+                  <ul className="text-xs space-y-1 text-muted-foreground ml-6 list-disc">
+                    <li>Upload a PDF containing NEET-style multiple choice questions</li>
+                    <li>AI will automatically extract questions, options, and answers</li>
+                    <li>Questions will be parsed and added to your question bank</li>
+                    <li>Works best with clearly formatted question papers</li>
+                  </ul>
+                </div>
+
+                <div className="bg-warning/5 border border-warning/20 rounded-lg p-4">
+                  <h4 className="font-semibold text-sm mb-2">📋 Requirements:</h4>
+                  <ul className="text-xs space-y-1 text-muted-foreground ml-6 list-disc">
+                    <li>PDF must contain readable text (not scanned images)</li>
+                    <li>Questions should be in MCQ format with 4 options (A, B, C, D)</li>
+                    <li>Correct answers should be indicated in the PDF</li>
+                    <li>Better results with properly formatted papers</li>
+                  </ul>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="pdf-upload">Upload PDF File</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="pdf-upload"
+                      type="file"
+                      accept=".pdf"
+                      ref={pdfInputRef}
+                      onChange={handlePdfUpload}
+                      disabled={pdfUploadProgress}
+                      data-testid="pdf-upload-input"
+                    />
+                    {pdfUploadProgress && (
+                      <div className="text-sm text-primary flex items-center gap-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                        Processing PDF...
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    ⚡ Powered by AI - Processing may take 10-30 seconds depending on PDF size
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="view">
             <Card className="border-border shadow-sm">
               <CardHeader>
