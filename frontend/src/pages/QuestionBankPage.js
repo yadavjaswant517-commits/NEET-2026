@@ -160,6 +160,7 @@ const QuestionBankPage = () => {
           <TabsList>
             <TabsTrigger value="add" data-testid="add-question-tab">Add Question</TabsTrigger>
             <TabsTrigger value="upload" data-testid="upload-csv-tab">Upload CSV</TabsTrigger>
+            <TabsTrigger value="pdf" data-testid="upload-pdf-tab">Upload PDF</TabsTrigger>
             <TabsTrigger value="view" data-testid="view-questions-tab">View Questions</TabsTrigger>
           </TabsList>
 
