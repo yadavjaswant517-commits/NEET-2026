@@ -16,9 +16,11 @@ const QuestionBankPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const fileInputRef = useRef(null);
+  const pdfInputRef = useRef(null);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(false);
+  const [pdfUploadProgress, setPdfUploadProgress] = useState(false);
 
   const [questionForm, setQuestionForm] = useState({
     question_text: '',
