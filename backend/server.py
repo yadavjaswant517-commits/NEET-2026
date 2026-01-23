@@ -238,6 +238,11 @@ async def register(user_data: UserRegister):
     if user_data.role == UserRole.ADMIN:
         raise HTTPException(status_code=403, detail="Admin registration not allowed")
     
+    # Verify teacher code for teacher registration
+    if user_data.role == UserRole.TEACHER:
+        if user_data.teacher_code != "Jaswant@123":
+            raise HTTPException(status_code=403, detail="Invalid teacher verification code")
+    
     user_id = str(uuid.uuid4())
     user_doc = {
         "id": user_id,
