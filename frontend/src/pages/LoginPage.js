@@ -25,7 +25,8 @@ const LoginPage = () => {
     role: 'student',
     batch_id: '',
     mobile: '',
-    student_class: ''
+    student_class: '',
+    teacher_code: ''
   });
 
   useEffect(() => {
