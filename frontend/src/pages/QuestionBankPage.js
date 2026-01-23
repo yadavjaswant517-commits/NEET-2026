@@ -94,6 +94,37 @@ const QuestionBankPage = () => {
     }
   };
 
+  const handlePdfUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.pdf')) {
+      toast.error('Please upload a PDF file');
+      return;
+    }
+
+    setPdfUploadProgress(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      toast.info('Processing PDF... This may take a moment');
+      const response = await axios.post(`${API}/questions/upload-pdf`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success(response.data.message);
+      fetchQuestions();
+      if (pdfInputRef.current) {
+        pdfInputRef.current.value = '';
+      }
+    } catch (error) {
+      console.error('Error uploading PDF:', error);
+      toast.error(error.response?.data?.detail || 'Failed to upload PDF');
+    } finally {
+      setPdfUploadProgress(false);
+    }
+  };
+
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
