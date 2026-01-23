@@ -97,32 +97,31 @@ const QuestionBankPage = () => {
     }
   };
 
-  const handlePdfUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (!file.name.endsWith('.pdf')) {
-      toast.error('Please upload a PDF file');
+  const handlePdfUpload = async () => {
+    if (!questionsPdfFile || !answerKeyPdfFile) {
+      toast.error('Please select both Questions PDF and Answer Key PDF');
       return;
     }
 
     setPdfUploadProgress(true);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('questions_file', questionsPdfFile);
+    formData.append('answer_key_file', answerKeyPdfFile);
 
     try {
-      toast.info('Processing PDF... This may take a moment');
+      toast.info('Processing PDFs... This may take a moment');
       const response = await axios.post(`${API}/questions/upload-pdf`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       toast.success(response.data.message);
       fetchQuestions();
-      if (pdfInputRef.current) {
-        pdfInputRef.current.value = '';
-      }
+      setQuestionsPdfFile(null);
+      setAnswerKeyPdfFile(null);
+      if (pdfQuestionsRef.current) pdfQuestionsRef.current.value = '';
+      if (pdfAnswerKeyRef.current) pdfAnswerKeyRef.current.value = '';
     } catch (error) {
-      console.error('Error uploading PDF:', error);
-      toast.error(error.response?.data?.detail || 'Failed to upload PDF');
+      console.error('Error uploading PDFs:', error);
+      toast.error(error.response?.data?.detail || 'Failed to upload PDFs');
     } finally {
       setPdfUploadProgress(false);
     }
